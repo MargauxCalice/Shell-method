@@ -1,0 +1,41 @@
+{
+    "EE": {
+        "source_pop": "pop1",
+        "target_pop": "pop1",
+        "source_offset": 0,
+        "target_offset": 0,
+        "dynamics": "static_ExcToExc.json",
+        "syn_weight": 1,
+        "delay": 2.0
+    },
+
+    "EI": {
+        "source_pop": "pop1",
+        "target_pop": "pop2",
+        "source_offset": 0,
+        "target_offset": "interv_target",
+        "dynamics": "static_ExcToInh.json",
+        "syn_weight": 1,
+        "delay": 2.0
+    },
+
+    "IE": {
+        "source_pop": "pop2",
+        "target_pop": "pop1",
+        "source_offset": "interv_target",
+        "target_offset": 0,
+        "dynamics": "static_InhToExc.json",
+        "syn_weight": -1,
+        "delay": 2.0
+    },
+
+    "II": {
+        "source_pop": "pop2",
+        "target_pop": "pop2",
+        "source_offset": "interv_target",
+        "target_offset": "interv_target",
+        "dynamics": "static_InhToInh.json",
+        "syn_weight": -1,
+        "delay": 2.0
+    }
+}

@@ -1,0 +1,9 @@
+2026-12-09 09:28:41,214 [INFO] Created log file
+2026-12-09 09:28:41,263 [INFO] Batch processing nodes for smart_v1_left_0.025/0.
+2026-12-09 09:28:41,400 [INFO] Setting up output directory
+2026-12-09 09:28:41,401 [INFO] Building cells.
+2026-12-09 09:28:41,691 [INFO] Building recurrent connections
+2026-12-09 09:28:41,781 [INFO] Network created.
+2026-12-09 09:28:42,582 [INFO] Starting Simulation
+2026-12-09 09:28:43,231 [INFO] Simulation finished, finalizing results.
+2026-12-09 09:28:43,369 [INFO] Done.

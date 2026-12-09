@@ -1,0 +1,11 @@
+node_type_id pop_name ei location dynamics_params model_template model_type
+100 l23_exc e V1_L23 neuron_config_L23_exc.json nest:glif_lif_asc_psc point_process
+101 l23_in i V1_L23 neuron_config_L23_PV1.json nest:glif_lif_asc_psc point_process
+102 l4_exc e V1_L4 neuron_config_L4_exc1.json nest:glif_lif_asc_psc point_process
+103 l4_in i V1_L4 neuron_config_L4_PV1.json nest:glif_lif_asc_psc point_process
+104 l5_exc e V1_L5 neuron_config_L5_IT2.json nest:glif_lif_asc_psc point_process
+105 l5_in i V1_L5 neuron_config_L5_PV.json nest:glif_lif_asc_psc point_process
+106 l6I_exc e V1_L6I neuron_config_L6I_exc1.json nest:glif_lif_asc_psc point_process
+107 l6I_in i V1_L6I neuron_config_L6I_PV1.json nest:glif_lif_asc_psc point_process
+108 l6II_exc e V1_L6II neuron_config_L6II_exc2.json nest:glif_lif_asc_psc point_process
+109 l6II_in i V1_L6II neuron_config_L6II_PV.json nest:glif_lif_asc_psc point_process

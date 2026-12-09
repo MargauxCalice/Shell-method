@@ -1,0 +1,27 @@
+2026-12-09 09:27:40,239 [INFO] Created log file
+2026-12-09 09:27:40,330 [INFO] Batch processing nodes for smart_v1_left_0.025/0.
+2026-12-09 09:27:40,632 [INFO] Setting up output directory
+2026-12-09 09:27:40,636 [INFO] Building cells.
+2026-12-09 09:27:40,870 [INFO] Building recurrent connections
+2026-12-09 09:27:40,940 [INFO] Network created.
+2026-12-09 09:27:41,751 [INFO] Starting Simulation
+2026-12-09 09:27:42,474 [INFO] Simulation finished, finalizing results.
+2026-12-09 09:27:42,703 [INFO] Done.
+2026-12-09 09:28:33,922 [INFO] Created log file
+2026-12-09 09:28:33,975 [INFO] Batch processing nodes for smart_v1_left_0.025/0.
+2026-12-09 09:28:34,132 [INFO] Setting up output directory
+2026-12-09 09:28:34,133 [INFO] Building cells.
+2026-12-09 09:28:34,327 [INFO] Building recurrent connections
+2026-12-09 09:28:34,417 [INFO] Network created.
+2026-12-09 09:28:35,153 [INFO] Starting Simulation
+2026-12-09 09:28:35,790 [INFO] Simulation finished, finalizing results.
+2026-12-09 09:28:35,963 [INFO] Done.
+2026-12-09 09:28:41,214 [INFO] Created log file
+2026-12-09 09:28:41,263 [INFO] Batch processing nodes for smart_v1_left_0.025/0.
+2026-12-09 09:28:41,400 [INFO] Setting up output directory
+2026-12-09 09:28:41,401 [INFO] Building cells.
+2026-12-09 09:28:41,691 [INFO] Building recurrent connections
+2026-12-09 09:28:41,781 [INFO] Network created.
+2026-12-09 09:28:42,582 [INFO] Starting Simulation
+2026-12-09 09:28:43,231 [INFO] Simulation finished, finalizing results.
+2026-12-09 09:28:43,369 [INFO] Done.

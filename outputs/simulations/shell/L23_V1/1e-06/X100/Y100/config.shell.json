@@ -1,0 +1,51 @@
+{
+  "target_simulator": "NEST",
+  "run": {
+    "tstart": 0.0,
+    "tstop": 1000.0,
+    "dt": 1
+  },
+  "inputs": {
+    "current_clamp": {
+      "input_type": "current_clamp",
+      "module": "IClamp",
+      "node_set": {
+        "population": "smart_v1_left_0.025",
+        "pop_name": "l23_exc"
+      },
+      "gids": "all",
+      "amp": 500,
+      "delay": 100.0,
+      "duration": 500
+    }
+  },
+  "components": {
+    "filter_models_dir": "/home/margaux/mgx/nvc/repo_shell/data/filter_models",
+    "__pycache___dir": "/home/margaux/mgx/nvc/repo_shell/data/__pycache__",
+    "synaptic_models_dir": "/home/margaux/mgx/nvc/repo_shell/data/synaptic_models",
+    "point_neuron_models_dir": "/home/margaux/mgx/nvc/repo_shell/data/cell_models"
+  },
+  "output": {
+    "log_file": "/home/margaux/mgx/nvc/repo_shell/outputs/simulations/shell/L23_V1/1e-06/X100/Y100/log.txt",
+    "output_dir": "/home/margaux/mgx/nvc/repo_shell/outputs/simulations/shell/L23_V1/1e-06/X100/Y100",
+    "spikes_file": "/home/margaux/mgx/nvc/repo_shell/outputs/simulations/shell/L23_V1/1e-06/X100/Y100/spikes_shell.h5",
+    "quiet_simulator": true
+  },
+  "networks": {
+    "nodes": [
+      {
+        "nodes_file": "/home/margaux/mgx/nvc/repo_shell/data/nodes/smart_v1_left_0.025_nodes.h5",
+        "node_types_file": "/home/margaux/mgx/nvc/repo_shell/data/nodes/smart_v1_left_0.025_node_types.csv"
+      }
+    ],
+    "edges": [
+      {
+        "edges_file": "/home/margaux/mgx/nvc/repo_shell/outputs/connections/shell/L23_V1/bmtk/1e-06/X100/Y100/smart_v1_left_0.025_smart_v1_left_0.025_edges.h5",
+        "edge_types_file": "/home/margaux/mgx/nvc/repo_shell/outputs/connections/shell/L23_V1/bmtk/1e-06/X100/Y100/smart_v1_left_0.025_smart_v1_left_0.025_edge_types.csv"
+      }
+    ],
+    "gap_juncs": []
+  },
+  "config_path": "/home/margaux/mgx/nvc/repo_shell/config_files/config.shell.json",
+  "config_dir": "/home/margaux/mgx/nvc/repo_shell/config_files"
+}
