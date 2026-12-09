@@ -11,7 +11,7 @@ It provides tools to generate and analyze neuronal network connectivity using di
 ## 2. Repository structure
 
 The repository is organized as follows:
-
+```text
 repo_shell/
 │
 ├── config_files/
