@@ -12,18 +12,18 @@ import matplotlib.pyplot as plt
 import time
 from bmtk.builder.networks import NetworkBuilder
 import json
-
+import copy
 
 def edge_func(source,target,connections_set):
     return int((source.node_id,target.node_id) in connections_set)
 
-def build_bmtk_network(net_name,connection_types,csv_paths,output_path,h5,csv,populations,edge_func,interv_source,interv_target):   
-        """
-        Build and save a BMTK network from existing node and connection files.
-        For each connection type, source and target node IDs are adjusted
-        using the population offsets.
-        Execution times and the number of connections are reported for each
-        connection type, as well as for the overall network construction.
+def build_bmtk_network(net_name, connection_types, csv_paths, output_path, h5, csv, populations, edge_func, interv_source, interv_target):
+    """
+        Build and save a separate BMTK network for each seed from existing node and connection files. 
+        For each seed and connection type, source and target node IDs are adjusted using the population 
+        offsets, and only the connections corresponding to the current seed are included. Each network 
+        is built and saved independently in a separate output directory. Execution times and the number 
+        of connections are reported for each connection type, as well as for each network and the overall process.
 
         Args:
             net_name (str): Name of the BMTK network to build.
@@ -53,48 +53,71 @@ def build_bmtk_network(net_name,connection_types,csv_paths,output_path,h5,csv,po
             interv_target (list of 2 values): the first and the last neuron id of the target 
                 cell type in the the node_type_id list from the node h5 file (SONATA)
 
-        """
-        t0 = time.perf_counter()
+    """
 
+    t0 = time.perf_counter()
+
+    # Read all connection files
+    connection_dfs = {
+        name: pd.read_csv(path)
+        for name, path in csv_paths.items()
+    }
+
+    # Retrieve all seeds
+    seeds = sorted(connection_dfs[list(connection_dfs.keys())[0]]["seed"].unique())
+
+    print("Seeds:", seeds)
+
+    # Build one network per seed
+    for seed in seeds:
+
+        print(f"\n========== Building network for seed {seed} ==========")
+
+        t_seed = time.perf_counter()
+
+        # Create a separate network for this seed
         net = NetworkBuilder(net_name)
+
         net.import_nodes(
             nodes_file_name=h5,
             node_types_file_name=csv
         )
 
         total = 0
-        connection_results = {}
 
-        for name, params in connection_types.items():
-            
+        for name, params_original in connection_types.items():
+
             t_start = time.perf_counter()
+
+            # Avoid modifying the original connection_types dictionary
+            params = copy.deepcopy(params_original)
 
             params["source_pop"] = populations[params["source_pop"]]
             params["target_pop"] = populations[params["target_pop"]]
-            
+
             if params["source_offset"] == "interv_target":
                 params["source_offset"] = interv_target[0]
 
             if params["target_offset"] == "interv_target":
                 params["target_offset"] = interv_target[0]
-            
-            df_connections = pd.read_csv(csv_paths[name])
 
-            s = df_connections["source"].to_numpy() + params["source_offset"]
-            t = df_connections["target"].to_numpy() + params["target_offset"]
+            # Select connections corresponding to the current seed
+            df_seed = connection_dfs[name][
+                connection_dfs[name]["seed"] == seed
+            ]
+
+            s = df_seed["source"].to_numpy() + params["source_offset"]
+            t = df_seed["target"].to_numpy() + params["target_offset"]
 
             connections_set = set(zip(s, t))
-            
-            # Stockage des résultats
-            connection_results[name] = connections_set
 
             n_connections = len(connections_set)
             total += n_connections
 
-            print(f"{name} time:", time.perf_counter() - t_start)
-            print(f"{name} #:", n_connections)
+            print(f"{name}, seed {seed} time:", time.perf_counter() - t_start)
+            print(f"{name}, seed {seed} #:", n_connections)
 
-            # Ajout des connexions dans BMTK
+            # Add edges to the network
             net.add_edges(
                 source=net.nodes(),
                 target=net.nodes(),
@@ -108,22 +131,24 @@ def build_bmtk_network(net_name,connection_types,csv_paths,output_path,h5,csv,po
                 delay=params["delay"]
             )
 
-
-        # Construction et sauvegarde
-        t0_bmtk = time.perf_counter()
+        # Build and save the network
+        t_bmtk = time.perf_counter()
 
         net.build()
 
+        seed_output_path = Path(output_path) / f"seed_{seed}"
+        seed_output_path.mkdir(parents=True, exist_ok=True)
+
         net.save_edges(
-            output_dir=output_path
+            output_dir=str(seed_output_path)
         )
 
-        t_bmtk = time.perf_counter() - t0_bmtk
-        t_bf = time.perf_counter() - t0
+        print("BMTK time:", time.perf_counter() - t_bmtk)
+        print("Seed total time:", time.perf_counter() - t_seed)
+        print("Total connections:", total)
 
-        print("BMTK time:", t_bmtk)
-        print("Whole time:", t_bf)
-        print("Total #:", total)
+    print("\nWhole time:", time.perf_counter() - t0)
+
 
 def syn_weights (edge_csv,w_ee,w_ei,w_ie,w_ii): 
     df=pd.read_csv(edge_csv,sep=" ")
@@ -133,12 +158,17 @@ def syn_weights (edge_csv,w_ee,w_ei,w_ie,w_ii):
     df.loc[df["edge_type_id"]==103,"syn_weight"]= w_ii
     df.to_csv(edge_csv,index=False,sep=" ")
 
-def modif_config_file (config_file,output_dir,net_name,path_edges):
+def modif_config_file (config_file,output_dir,net_name,path_edges,input_amp):
     
     with open(config_file, "r") as f:
         config = json.load(f)
         config["manifest"]["$OUTPUT_DIR"]=output_dir
-        config["inputs"]["current_clamp"]["node_set"]["population"]=net_name
+        for input_name, input_data in config["inputs"].items():
+            if "node_set" in input_data and "population" in input_data["node_set"]:
+                input_data["node_set"]["population"] = net_name
+        for input_name, input_data in config["inputs"].items():
+            if "amp" in input_data:
+                input_data["amp"] = input_amp
         config["networks"]["nodes"][0]["nodes_file"]=f"$NETWORK_DIR/data/nodes/{net_name}_nodes.h5"
         config["networks"]["nodes"][0]["node_types_file"]=f"$NETWORK_DIR/data/nodes/{net_name}_node_types.csv"
         config["networks"]["edges"][0]["edges_file"]=path_edges+f"/{net_name}_{net_name}_edges.h5"
@@ -391,5 +421,89 @@ def raster_and_rate(timestamps, node_ids, t_stop, groups=None, t_start=0.0, bin_
     if save==True:
         fig.savefig(str(ROOT_DIR)+f"/outputs/figures/figure_13/{fig_name}_Fig13.png",dpi=300, bbox_inches="tight")
     return fig
+
+
+
+def plot_multiple_raster_and_rate(
+    ax_raster,
+    ax_rate,
+    timestamps,
+    node_ids,
+    t_stop,
+    groups=None,
+    t_start=0.0,
+    bin_ms=10.0,
+    smooth_bins=1,
+    title=None
+):
+    """
+    Plot raster and firing rate on existing axes.
+    """
+
+    t = np.asarray(timestamps, float)
+    ids = np.asarray(node_ids)
+
+    keep = (t >= t_start) & (t < t_stop)
+    t, ids = t[keep], ids[keep]
+
+    if groups is None:
+        groups = {"all": (ids.min(), ids.max() + 1)}
+
+    T = (t_stop - t_start) / 1000.0
+
+    edges = np.arange(t_start, t_stop + bin_ms, bin_ms)
+    centers = 0.5 * (edges[1:] + edges[:-1])
+
+    colors = plt.cm.tab10.colors
+
+    for (name, (a, b)), color in zip(groups.items(), colors):
+
+        m = (ids >= a) & (ids < b)
+        n = b - a
+
+        # Raster plot
+        ax_raster.plot(
+            t[m],
+            ids[m],
+            "|",
+            ms=2,
+            color=color,
+            label=name
+        )
+
+        # Firing rate
+        counts = np.histogram(t[m], edges)[0]
+        rate = counts / n / (bin_ms / 1000.0)
+
+        if smooth_bins > 1:
+            rate = np.convolve(
+                rate,
+                np.ones(smooth_bins) / smooth_bins,
+                mode="same"
+            )
+
+        ax_rate.plot(
+            centers,
+            rate,
+            color=color,
+            label=f"{name}: {m.sum() / n / T:.2f} Hz"
+        )
+
+        print(
+            f"{name:12s} {n:6d} neurons, "
+            f"{m.sum():8d} spikes, "
+            f"mean rate {m.sum() / n / T:.3f} Hz"
+        )
+
+    ax_raster.set_ylabel("Node ID")
+    ax_raster.set_title(title, fontsize=12)
+    ax_raster.legend(loc="upper right", fontsize=9, markerscale=4)
+
+    ax_rate.set_ylabel("Firing rate (Hz)")
+    ax_rate.legend(fontsize=9)
+
+    ax_raster.set_xlim(t_start, t_stop)
+    ax_rate.set_xlim(t_start, t_stop)
+
 
 
